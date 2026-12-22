@@ -256,8 +256,9 @@ export default function App() {
       <main id="main">
         {/* Hero */}
         <section id="top" className="relative overflow-hidden grid-texture">
-          <span className="field w-[68%] sm:w-[46%] max-w-[560px] h-[560px] -right-16 top-0" style={{ background: 'var(--field-a)', opacity: 0.9 }} />
-          <span className="field w-3.5 h-[460px] left-0 bottom-24" style={{ background: 'var(--accent)' }} />
+          <span className="field w-[220px] h-[220px] sm:w-[270px] sm:h-[270px] -right-20 sm:-right-16 top-28" style={{ background: 'var(--field-a)', opacity: 0.9 }} />
+          <span className="field w-[190px] h-[190px] -left-20 bottom-10" style={{ background: 'var(--field-b)' }} />
+          <span className="field w-[110px] h-[110px] left-[46%] top-32 hidden lg:block" style={{ background: 'var(--field-c)', opacity: 0.35 }} />
           <span className="watermark text-[11rem] right-2 top-28 hidden md:block">ZA</span>
 
           <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-32 sm:pt-40 pb-16">
@@ -449,8 +450,8 @@ export default function App() {
 
         {/* Archive grid */}
         <section className="relative overflow-hidden" style={{ background: 'var(--bg-deep)' }}>
-          <span className="field w-[380px] h-[480px] -right-24 top-0" style={{ background: 'var(--field-a)', opacity: 0.75 }} />
-          <span className="field w-3.5 h-[380px] left-0 bottom-16" style={{ background: 'var(--accent)', opacity: 0.85 }} />
+          <span className="field w-[240px] h-[240px] -right-20 top-12" style={{ background: 'var(--field-a)', opacity: 0.75 }} />
+          <span className="field w-[180px] h-[180px] -left-16 bottom-8" style={{ background: 'var(--field-b)', opacity: 0.8 }} />
           <div className="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
             <SectionHead index="02" title={ui.sections.archive[lang]} note={ui.sections.archiveNote[lang]} />
             <div className="flex flex-wrap gap-2.5 mb-9" role="group" aria-label="Project filter">
@@ -592,8 +593,8 @@ export default function App() {
 
         {/* Skills, education, certifications */}
         <section id="skills" className="relative overflow-hidden grid-texture scroll-mt-28">
-          <span className="field w-[360px] h-[460px] -left-24 top-0" style={{ background: 'var(--field-a)', opacity: 0.7 }} />
-          <span className="field w-3.5 h-[340px] right-0 bottom-16" style={{ background: 'var(--accent)', opacity: 0.85 }} />
+          <span className="field w-[220px] h-[220px] -left-20 top-14" style={{ background: 'var(--field-a)', opacity: 0.7 }} />
+          <span className="field w-[170px] h-[170px] -right-14 bottom-8" style={{ background: 'var(--field-b)', opacity: 0.8 }} />
           <div className="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
             <SectionHead index="04" title={ui.sections.skills[lang]} />
             <motion.div
@@ -664,8 +665,8 @@ export default function App() {
 
         {/* Contact */}
         <section id="contact" className="relative overflow-hidden scroll-mt-28">
-          <span className="field w-[440px] h-[520px] -right-20 -top-10" style={{ background: 'var(--field-a)', opacity: 0.9 }} />
-          <span className="field w-3.5 h-[380px] left-0 bottom-16" style={{ background: 'var(--accent)' }} />
+          <span className="field w-[250px] h-[250px] -right-20 -top-8" style={{ background: 'var(--field-b)' }} />
+          <span className="field w-[190px] h-[190px] -left-16 bottom-6" style={{ background: 'var(--field-a)' }} />
           <span className="watermark text-[10rem] left-4 bottom-2 hidden md:block">ZA</span>
           <div className="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
             <motion.div
