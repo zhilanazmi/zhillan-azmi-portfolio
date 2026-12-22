@@ -20,6 +20,7 @@ export interface Project {
   links: ProjectLink[]
   featured?: boolean
   visual: 'log' | 'flow' | 'warehouse' | 'finance' | 'board' | 'map' | 'page' | 'data'
+  screenshots?: { src: string; alt: Localized }[]
 }
 
 export const profile = {
@@ -244,6 +245,22 @@ export const projects: Project[] = [
     links: [{ label: 'Live system', url: 'https://wms.alita.id/' }],
     featured: true,
     visual: 'warehouse',
+    screenshots: [
+      {
+        src: '/projects/wms-on-hand.jpg',
+        alt: {
+          en: 'WMS 2.0 inventory on hand page, operational data blurred',
+          id: 'Halaman inventory on hand WMS 2.0, data operasional diburamkan',
+        },
+      },
+      {
+        src: '/projects/wms-delivery-order.jpg',
+        alt: {
+          en: 'WMS 2.0 delivery order page, operational data blurred',
+          id: 'Halaman delivery order WMS 2.0, data operasional diburamkan',
+        },
+      },
+    ],
   },
   {
     slug: 'finflow',

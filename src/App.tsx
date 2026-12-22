@@ -57,6 +57,35 @@ function useLocalState<T extends string>(key: string, initial: T) {
 }
 
 function ProjectVisual({ project, lang }: { project: Project; lang: Lang }) {
+  if (project.screenshots && project.screenshots.length > 0) {
+    const [main, overlay] = project.screenshots
+    return (
+      <div className="relative pb-14 sm:pb-16">
+        <img
+          src={main.src}
+          alt={main.alt[lang]}
+          loading="lazy"
+          className="w-full rounded-[20px]"
+          style={{ border: '1px solid var(--line)', boxShadow: 'var(--glass-shadow)' }}
+        />
+        {overlay ? (
+          <img
+            src={overlay.src}
+            alt={overlay.alt[lang]}
+            loading="lazy"
+            className="absolute right-3 sm:right-5 bottom-0 w-[74%] rounded-2xl"
+            style={{ border: '1px solid var(--line)', boxShadow: '0 24px 48px rgba(16,24,32,0.28)' }}
+          />
+        ) : null}
+        <span
+          className="glass mono text-[0.7rem] font-semibold absolute left-4 top-4 rounded-full px-3 py-1.5"
+          style={{ background: 'color-mix(in srgb, var(--surface) 85%, transparent)' }}
+        >
+          {project.slug} · screenshots
+        </span>
+      </div>
+    )
+  }
   const rows: Record<Project['visual'], string[]> = {
     log: [
       'nginx access.log · tail -f',
