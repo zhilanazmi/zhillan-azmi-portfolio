@@ -7,8 +7,11 @@ import {
   Copy,
   Download,
   BriefcaseBusiness,
+  ChevronLeft,
+  ChevronRight,
   GitBranch,
   Mail,
+  Maximize2,
   Menu,
   MessageCircle,
   Moon,
@@ -57,32 +60,135 @@ function useLocalState<T extends string>(key: string, initial: T) {
 }
 
 function ProjectVisual({ project, lang }: { project: Project; lang: Lang }) {
-  if (project.screenshots && project.screenshots.length > 0) {
-    const [main, overlay] = project.screenshots
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const shots = project.screenshots ?? []
+
+  useEffect(() => {
+    if (openIndex === null) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenIndex(null)
+      if (event.key === 'ArrowRight') setOpenIndex((i) => (i === null ? i : (i + 1) % shots.length))
+      if (event.key === 'ArrowLeft')
+        setOpenIndex((i) => (i === null ? i : (i - 1 + shots.length) % shots.length))
+    }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [openIndex, shots.length])
+
+  if (shots.length > 0) {
+    const [main, overlay] = shots
+    const current = openIndex === null ? null : shots[openIndex]
     return (
       <div className="relative pb-14 sm:pb-16">
-        <img
-          src={main.src}
-          alt={main.alt[lang]}
-          loading="lazy"
-          className="w-full rounded-[20px]"
-          style={{ border: '1px solid var(--line)', boxShadow: 'var(--glass-shadow)' }}
-        />
-        {overlay ? (
+        <button
+          type="button"
+          onClick={() => setOpenIndex(0)}
+          className="block w-full cursor-zoom-in"
+          aria-label={`${lang === 'id' ? 'Perbesar screenshot' : 'Enlarge screenshot'}: ${main.alt[lang]}`}
+        >
           <img
-            src={overlay.src}
-            alt={overlay.alt[lang]}
+            src={main.src}
+            alt={main.alt[lang]}
             loading="lazy"
-            className="absolute right-3 sm:right-5 bottom-0 w-[74%] rounded-2xl"
-            style={{ border: '1px solid var(--line)', boxShadow: '0 24px 48px rgba(16,24,32,0.28)' }}
+            className="w-full rounded-[20px]"
+            style={{ border: '1px solid var(--line)', boxShadow: 'var(--glass-shadow)' }}
           />
+        </button>
+        {overlay ? (
+          <button
+            type="button"
+            onClick={() => setOpenIndex(1)}
+            className="absolute right-3 sm:right-5 bottom-0 w-[56%] cursor-zoom-in"
+            aria-label={`${lang === 'id' ? 'Perbesar screenshot' : 'Enlarge screenshot'}: ${overlay.alt[lang]}`}
+          >
+            <img
+              src={overlay.src}
+              alt={overlay.alt[lang]}
+              loading="lazy"
+              className="w-full rounded-2xl"
+              style={{ border: '1px solid var(--line)', boxShadow: '0 24px 48px rgba(16,24,32,0.28)' }}
+            />
+          </button>
         ) : null}
         <span
-          className="glass mono text-[0.7rem] font-semibold absolute left-4 top-4 rounded-full px-3 py-1.5"
+          className="glass mono text-[0.7rem] font-semibold absolute left-4 top-4 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 pointer-events-none"
           style={{ background: 'color-mix(in srgb, var(--surface) 85%, transparent)' }}
         >
-          {project.slug} · screenshots
+          <Maximize2 size={12} aria-hidden />
+          {project.slug} · {lang === 'id' ? 'klik untuk perbesar' : 'click to enlarge'}
         </span>
+
+        <AnimatePresence>
+          {current ? (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8"
+              style={{ background: 'rgba(10,14,16,0.78)', backdropFilter: 'blur(10px)' }}
+              onClick={() => setOpenIndex(null)}
+              role="dialog"
+              aria-modal="true"
+              aria-label={current.alt[lang]}
+            >
+              <motion.figure
+                initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97, y: 8 }}
+                transition={{ duration: 0.25 }}
+                className="relative w-full max-w-6xl"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <img
+                  src={current.src}
+                  alt={current.alt[lang]}
+                  className="w-full max-h-[82vh] object-contain rounded-2xl bg-white"
+                  style={{ boxShadow: '0 32px 80px rgba(0,0,0,0.45)' }}
+                />
+                <figcaption className="mt-4 flex items-center justify-between gap-4 text-white">
+                  <span className="text-sm font-semibold">{current.alt[lang]}</span>
+                  <span className="mono text-xs opacity-80">
+                    {(openIndex ?? 0) + 1} / {shots.length}
+                  </span>
+                </figcaption>
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex(null)}
+                  className="absolute -top-3 -right-3 w-11 h-11 rounded-full bg-white text-black inline-flex items-center justify-center shadow-lg cursor-pointer"
+                  aria-label={lang === 'id' ? 'Tutup' : 'Close'}
+                >
+                  <X size={20} aria-hidden />
+                </button>
+                {shots.length > 1 ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenIndex((i) => (i === null ? i : (i - 1 + shots.length) % shots.length))
+                      }
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 text-black inline-flex items-center justify-center shadow-lg cursor-pointer"
+                      aria-label={lang === 'id' ? 'Screenshot sebelumnya' : 'Previous screenshot'}
+                    >
+                      <ChevronLeft size={22} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOpenIndex((i) => (i === null ? i : (i + 1) % shots.length))}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 text-black inline-flex items-center justify-center shadow-lg cursor-pointer"
+                      aria-label={lang === 'id' ? 'Screenshot berikutnya' : 'Next screenshot'}
+                    >
+                      <ChevronRight size={22} aria-hidden />
+                    </button>
+                  </>
+                ) : null}
+              </motion.figure>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
     )
   }
