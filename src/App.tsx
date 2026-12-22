@@ -282,7 +282,7 @@ export default function App() {
     document.documentElement.lang = lang === 'id' ? 'id' : 'en'
   }, [theme, lang])
 
-  const featuredOrder = ['timah-sop', 'wms-alita', 'timah-business-process', 'finflow']
+  const featuredOrder = ['timah-sop', 'timah-business-process', 'wms-alita', 'finflow']
   const featured = projects
     .filter((p) => p.featured)
     .sort((a, b) => featuredOrder.indexOf(a.slug) - featuredOrder.indexOf(b.slug))
