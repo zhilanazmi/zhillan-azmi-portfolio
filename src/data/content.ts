@@ -179,7 +179,6 @@ export const projects: Project[] = [
     ],
     stack: ['FastAPI', 'Python', 'React', 'WebSocket', 'Nginx', 'Ubuntu VPS'],
     links: [{ label: 'GitHub', url: 'https://github.com/zhilanazmi/weblog-ids' }],
-    featured: true,
     visual: 'log',
   },
   {
@@ -340,13 +339,42 @@ export const projects: Project[] = [
       id: 'Diagram proses bisnis dengan editor flowchart dan generator kode embed, supaya diagram bisa dipasang di website lain.',
     },
     highlights: {
-      en: ['Three modeled processes, 52 nodes and 36 connections across 5 role columns.'],
-      id: ['Tiga proses dimodelkan, 52 node dan 36 koneksi dalam 5 kolom peran.'],
+      en: [
+        'Three modeled processes, 52 nodes and 36 connections across 5 role columns, from lab supervisor to user.',
+        'A React Flow editor with add element and column controls, undo and redo, plus export, import, and save as image.',
+        'An embed code generator lets finished diagrams live on other websites, including the SOP system.',
+      ],
+      id: [
+        'Tiga proses dimodelkan, 52 node dan 36 koneksi dalam 5 kolom peran, dari lab supervisor sampai user.',
+        'Editor React Flow dengan kontrol tambah elemen dan kolom, undo dan redo, plus export, import, dan simpan gambar.',
+        'Generator kode embed membuat diagram yang selesai bisa dipasang di website lain, termasuk sistem SOP.',
+      ],
     },
-    metrics: [{ value: '52', label: { en: 'flow nodes', id: 'node alur' } }],
+    metrics: [
+      { value: '52', label: { en: 'flow nodes', id: 'node alur' } },
+      { value: '36', label: { en: 'connections', id: 'koneksi' } },
+      { value: '5', label: { en: 'role columns', id: 'kolom peran' } },
+    ],
     stack: ['React', 'TypeScript', 'React Flow', 'Tailwind CSS'],
     links: [{ label: 'GitHub', url: 'https://github.com/zhilanazmi/timah-business-process' }],
+    featured: true,
     visual: 'flow',
+    screenshots: [
+      {
+        src: '/projects/timah-flow-dashboard.jpg',
+        alt: {
+          en: 'Business process diagram dashboard for PT Timah Industri',
+          id: 'Dashboard diagram alir proses bisnis PT Timah Industri',
+        },
+      },
+      {
+        src: '/projects/timah-flow-editor.jpg',
+        alt: {
+          en: 'Flowchart editor with role columns for a sample analysis process',
+          id: 'Editor flowchart dengan kolom peran untuk proses analisa sampel',
+        },
+      },
+    ],
   },
   {
     slug: 'jobtracker',
