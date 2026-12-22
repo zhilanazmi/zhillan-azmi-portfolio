@@ -28,7 +28,9 @@ Decided with the owner during brainstorming on 2026-12-23.
   saturated backdrop so the layer behind reads clearly.
 - Soft cards stay mostly solid for project and long-form content, so text
   remains comfortable to read.
-- Backgrounds are flat color fields, a fine grid, and a ZA watermark.
+- Backgrounds are editorial slabs: flat rectangular color panels and one
+  thin accent band, over a fine grid with a ZA watermark. Large circles
+  were tried first and rejected by the owner as template-like.
   The layer behind the glass is real project material and proof numbers,
   not abstract decoration.
 - Owner overrides recorded against generic anti-slop defaults: glass on

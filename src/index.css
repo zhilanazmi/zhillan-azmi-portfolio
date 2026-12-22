@@ -171,9 +171,11 @@ a {
   transform: translateY(-2px);
 }
 
+/* Editorial background slabs: flat rectangles and one accent band.
+   Chosen by the owner over large circles on 2026-12-23. */
 .field {
   position: absolute;
-  border-radius: 999px;
+  border-radius: 6px;
   pointer-events: none;
 }
 
