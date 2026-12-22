@@ -309,6 +309,27 @@ export default function App() {
                 transition={{ duration: 0.55, delay: 0.15, ease: EASE }}
                 className="grid gap-4"
               >
+                <figure
+                  className="relative overflow-hidden rounded-[28px]"
+                  style={{ border: '1px solid var(--glass-border)', boxShadow: 'var(--glass-shadow)' }}
+                >
+                  <img
+                    src="/zhillan-azmi.jpg"
+                    alt="Zhillan Azmi"
+                    className="w-full h-[380px] sm:h-[440px] object-cover"
+                    style={{ objectPosition: 'center 16%' }}
+                    loading="eager"
+                  />
+                  <figcaption
+                    className="glass absolute left-4 bottom-4 rounded-full px-4 py-2 text-sm font-bold"
+                    style={{ background: 'color-mix(in srgb, var(--surface) 85%, transparent)' }}
+                  >
+                    Zhillan Azmi
+                    <span className="mono text-xs font-semibold ml-2" style={{ color: 'var(--muted)' }}>
+                      Bandung, Indonesia
+                    </span>
+                  </figcaption>
+                </figure>
                 <div className="glass rounded-[28px] p-6">
                   <p className="eyebrow">{ui.hero.snapshot[lang]}</p>
                   <div className="grid gap-3 mt-4">
