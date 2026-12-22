@@ -1,0 +1,730 @@
+import { useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Download,
+  BriefcaseBusiness,
+  GitBranch,
+  Mail,
+  Menu,
+  MessageCircle,
+  Moon,
+  Sun,
+  X,
+} from 'lucide-react'
+import {
+  certifications,
+  experience,
+  organization,
+  profile,
+  projects,
+  skills,
+  ui,
+  type Category,
+  type Lang,
+  type Project,
+} from './data/content'
+
+const EASE = [0.22, 1, 0.36, 1] as const
+const fadeUp = {
+  hidden: { opacity: 0, y: 22 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
+}
+const stagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08 } },
+}
+
+function useLocalState<T extends string>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      return (localStorage.getItem(key) as T) || initial
+    } catch {
+      return initial
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      /* storage unavailable, state still works for the session */
+    }
+  }, [key, value])
+  return [value, setValue] as const
+}
+
+function ProjectVisual({ project, lang }: { project: Project; lang: Lang }) {
+  const rows: Record<Project['visual'], string[]> = {
+    log: [
+      'nginx access.log · tail -f',
+      'payload decoded ×3 · SQLi · critical',
+      'payload decoded ×1 · XSS · high',
+      'normal traffic · 4-class verdict',
+    ],
+    flow: ['division', 'SOP module', 'work instruction', 'approval'],
+    warehouse: ['delivery order', 'picking form', 'print DO', 'stock on hand'],
+    finance: ['income', 'expense', 'transfer', 'ai summary'],
+    board: ['applied', 'screening', 'interview', 'offer'],
+    map: ['1990', '2000', '2010', '2020', '2030 projection'],
+    page: ['hero', 'about', 'main event', 'partnership'],
+    data: ['overview', 'visualization', 'ai insights', 'export'],
+  }
+  return (
+    <div
+      className="relative overflow-hidden rounded-[20px] p-5 min-h-[220px] flex flex-col justify-between"
+      style={{ background: 'var(--btn-bg)', color: 'var(--btn-ink)' }}
+      aria-hidden="true"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span className="mono text-xs opacity-80">{project.slug}</span>
+        <span
+          className="inline-block w-2.5 h-2.5 rounded-full"
+          style={{ background: 'var(--accent)' }}
+        />
+      </div>
+      <div className="grid gap-2 mt-6">
+        {rows[project.visual].map((row, i) => (
+          <div
+            key={row}
+            className="mono text-[0.8rem] rounded-xl px-3 py-2.5 flex justify-between gap-3"
+            style={{
+              background: 'rgba(127,127,127,0.18)',
+              marginLeft: `${i * 14}px`,
+            }}
+          >
+            <span>{row}</span>
+            <span className="opacity-60">{String(i + 1).padStart(2, '0')}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mono text-xs mt-6 opacity-80">
+        {project.metrics[0].value} · {project.metrics[0].label[lang]}
+      </p>
+    </div>
+  )
+}
+
+function SectionHead({
+  index,
+  title,
+  note,
+}: {
+  index: string
+  title: string
+  note?: string
+}) {
+  return (
+    <motion.div
+      variants={fadeUp}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: '-80px' }}
+      className="mb-10 max-w-2xl"
+    >
+      <p className="eyebrow">{index}</p>
+      <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-2">{title}</h2>
+      {note ? (
+        <p className="mt-3 text-base leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
+          {note}
+        </p>
+      ) : null}
+    </motion.div>
+  )
+}
+
+export default function App() {
+  const [lang, setLang] = useLocalState<Lang>('za-lang', 'en')
+  const [theme, setTheme] = useLocalState<'light' | 'dark'>('za-theme', 'light')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [filter, setFilter] = useState<'all' | Category>('all')
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.documentElement.lang = lang === 'id' ? 'id' : 'en'
+  }, [theme, lang])
+
+  const featured = projects.filter((p) => p.featured)
+  const visible = useMemo(
+    () => (filter === 'all' ? projects : projects.filter((p) => p.categories.includes(filter))),
+    [filter],
+  )
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      window.location.href = `mailto:${profile.email}`
+    }
+  }
+
+  const navItems = [
+    { href: '#projects', label: ui.nav.projects[lang] },
+    { href: '#experience', label: ui.nav.experience[lang] },
+    { href: '#skills', label: ui.nav.skills[lang] },
+    { href: '#contact', label: ui.nav.contact[lang] },
+  ]
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <a href="#main" className="skip-link">
+        {ui.nav.skip[lang]}
+      </a>
+
+      <header className="fixed top-3 inset-x-3 sm:top-5 sm:inset-x-6 z-50">
+        <nav
+          className="glass glass-nav max-w-6xl mx-auto rounded-full pl-5 pr-2 py-2 flex items-center gap-2"
+          aria-label="Main"
+        >
+          <a href="#top" className="font-bold tracking-tight text-lg mr-auto" aria-label="Zhillan Azmi, home">
+            ZA<span style={{ color: 'var(--accent)' }}>.</span>
+          </a>
+          <div className="hidden md:flex items-center">
+            {navItems.map((item) => (
+              <a key={item.href} href={item.href} className="nav-link">
+                {item.label}
+              </a>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="icon-btn chip-glass mono text-xs font-semibold"
+            aria-label={ui.nav.language[lang]}
+            onClick={() => setLang(lang === 'en' ? 'id' : 'en')}
+          >
+            {lang === 'en' ? 'ID' : 'EN'}
+          </button>
+          <button
+            type="button"
+            className="icon-btn chip-glass"
+            aria-label={ui.nav.theme[lang]}
+            onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+          >
+            {theme === 'light' ? <Moon size={18} aria-hidden /> : <Sun size={18} aria-hidden />}
+          </button>
+          <a
+            href={profile.cv}
+            download
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 min-h-[44px] font-bold text-sm"
+            style={{ background: 'var(--btn-bg)', color: 'var(--btn-ink)' }}
+          >
+            <Download size={16} aria-hidden />
+            {ui.nav.cv[lang]}
+          </a>
+          <button
+            type="button"
+            className="chip-glass grid place-items-center w-11 h-11 rounded-full flex-none md:hidden"
+            aria-label={menuOpen ? ui.nav.close[lang] : ui.nav.menu[lang]}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X size={19} aria-hidden /> : <Menu size={19} aria-hidden />}
+          </button>
+        </nav>
+        <AnimatePresence>
+          {menuOpen ? (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: EASE }}
+              className="soft md:hidden max-w-6xl mx-auto mt-2 rounded-[24px] p-3 grid"
+            >
+              {navItems.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="nav-link text-base py-3"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <a href={profile.cv} download className="nav-link text-base py-3">
+                {ui.hero.secondary[lang]}
+              </a>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </header>
+
+      <main id="main">
+        {/* Hero */}
+        <section id="top" className="relative overflow-hidden grid-texture">
+          <span className="field w-[300px] h-[300px] sm:w-[420px] sm:h-[420px] -right-40 sm:-right-32 top-24" style={{ background: 'var(--field-a)', opacity: 0.85 }} />
+          <span className="field w-[340px] h-[340px] -left-28 bottom-0" style={{ background: 'var(--field-b)' }} />
+          <span className="field w-[140px] h-[140px] left-[47%] top-24 hidden lg:block" style={{ background: 'var(--field-c)', opacity: 0.35 }} />
+          <span className="watermark text-[11rem] right-2 top-28 hidden md:block">ZA</span>
+
+          <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-32 sm:pt-40 pb-16">
+            <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 items-start">
+              <motion.div
+                variants={stagger}
+                initial="hidden"
+                animate="show"
+                className="glass rounded-[28px] p-7 sm:p-10"
+              >
+                <motion.p variants={fadeUp} className="eyebrow">
+                  {ui.hero.eyebrow[lang]}
+                </motion.p>
+                <motion.h1
+                  variants={fadeUp}
+                  className="text-5xl sm:text-6xl font-bold tracking-tight leading-[1.02] mt-3"
+                >
+                  Zhillan Azmi
+                </motion.h1>
+                <motion.p variants={fadeUp} className="text-xl sm:text-2xl font-semibold mt-4 leading-snug">
+                  {ui.hero.role[lang]}
+                </motion.p>
+                <motion.p
+                  variants={fadeUp}
+                  className="mt-4 text-base leading-relaxed font-medium"
+                  style={{ color: 'var(--ink-soft)' }}
+                >
+                  {ui.hero.summary[lang]}
+                </motion.p>
+                <motion.div variants={fadeUp} className="flex flex-wrap gap-3 mt-7">
+                  <a href="#projects" className="btn-primary">
+                    {ui.hero.primary[lang]}
+                    <ArrowDown size={17} aria-hidden />
+                  </a>
+                  <a href={profile.cv} download className="btn-glass chip-glass">
+                    <Download size={17} aria-hidden />
+                    {ui.hero.secondary[lang]}
+                  </a>
+                </motion.div>
+                <motion.p variants={fadeUp} className="mono text-xs mt-7" style={{ color: 'var(--muted)' }}>
+                  {ui.hero.seeking[lang]}
+                </motion.p>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 26 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.15, ease: EASE }}
+                className="grid gap-4"
+              >
+                <div className="glass rounded-[28px] p-6">
+                  <p className="eyebrow">{ui.hero.snapshot[lang]}</p>
+                  <div className="grid gap-3 mt-4">
+                    {[
+                      ['WebLog-IDS', '99.68% · 38,321 records'],
+                      ['PT Timah Industri', '5 divisions · 10 modules'],
+                      ['PT Alita Praya Mitra', 'WMS 2.0 · delivery orders'],
+                      ['FinFlow', '9 pages · PWA · AI assistant'],
+                    ].map(([name, fact]) => (
+                      <div
+                        key={name}
+                        className="soft rounded-2xl px-4 py-3.5 flex items-baseline justify-between gap-3"
+                      >
+                        <span className="font-bold text-sm">{name}</span>
+                        <span className="mono text-xs text-right" style={{ color: 'var(--muted)' }}>
+                          {fact}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <a href={profile.github} target="_blank" rel="noreferrer" className="glass rounded-full px-5 min-h-[48px] inline-flex items-center gap-2 font-bold text-sm">
+                    <GitBranch size={17} aria-hidden /> GitHub
+                  </a>
+                  <a href={profile.linkedin} target="_blank" rel="noreferrer" className="glass rounded-full px-5 min-h-[48px] inline-flex items-center gap-2 font-bold text-sm">
+                    <BriefcaseBusiness size={17} aria-hidden /> LinkedIn
+                  </a>
+                  <a href={`mailto:${profile.email}`} className="glass rounded-full px-5 min-h-[48px] inline-flex items-center gap-2 font-bold text-sm">
+                    <Mail size={17} aria-hidden /> Email
+                  </a>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Proof bento */}
+            <motion.div
+              variants={stagger}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, margin: '-60px' }}
+              className="mt-10"
+            >
+              <motion.h2 variants={fadeUp} className="eyebrow mb-4">
+                {ui.proof.title[lang]}
+              </motion.h2>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {ui.proof.items.map((item, i) => (
+                  <motion.div
+                    key={item.value}
+                    variants={fadeUp}
+                    className={`glass rounded-[24px] p-6 ${i === 0 ? 'col-span-2' : ''} ${i >= 3 ? 'lg:col-span-2' : ''}`}
+                  >
+                    <p className={`${i === 0 ? 'text-5xl' : 'text-3xl'} font-bold tracking-tight`}>
+                      {item.value}
+                    </p>
+                    <p className="mt-2 text-sm leading-relaxed font-medium" style={{ color: 'var(--ink-soft)' }}>
+                      {item.label[lang]}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Selected case studies */}
+        <section id="projects" className="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24 scroll-mt-28">
+          <SectionHead index="01" title={ui.sections.selected[lang]} note={ui.sections.selectedNote[lang]} />
+          <div className="grid gap-14">
+            {featured.map((project, i) => (
+              <motion.article
+                key={project.slug}
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, margin: '-80px' }}
+                className="grid lg:grid-cols-2 gap-7 items-center"
+              >
+                <div className={i % 2 === 1 ? 'lg:order-2' : ''}>
+                  <ProjectVisual project={project} lang={lang} />
+                </div>
+                <div className={i % 2 === 1 ? 'lg:order-1' : ''}>
+                  <p className="eyebrow">
+                    {String(i + 1).padStart(2, '0')} · {project.context[lang]}
+                  </p>
+                  <h3 className="text-2xl sm:text-3xl font-bold tracking-tight mt-2">{project.title}</h3>
+                  <p className="mono text-xs mt-2" style={{ color: 'var(--muted)' }}>
+                    {ui.sections.role[lang]}: {project.role[lang]}
+                  </p>
+                  <p className="mt-4 leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
+                    {project.summary[lang]}
+                  </p>
+                  <ul className="mt-4 grid gap-2.5">
+                    {project.highlights[lang].map((point) => (
+                      <li key={point} className="flex gap-2.5 leading-relaxed text-[0.95rem]">
+                        <Check size={17} className="flex-none mt-1" style={{ color: 'var(--accent)' }} aria-hidden />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="grid grid-cols-3 gap-3 mt-6">
+                    {project.metrics.map((metric) => (
+                      <div key={metric.value} className="soft rounded-2xl px-4 py-3">
+                        <p className="font-bold text-lg leading-tight">{metric.value}</p>
+                        <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
+                          {metric.label[lang]}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-5">
+                    {project.stack.map((tech) => (
+                      <span key={tech} className="stack-chip">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-5 mt-6">
+                    {project.links.map((link) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 font-bold text-sm min-h-[44px]"
+                        style={{ color: 'var(--accent)' }}
+                      >
+                        {link.label}
+                        <ArrowUpRight size={16} aria-hidden />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </motion.article>
+            ))}
+          </div>
+        </section>
+
+        {/* Archive grid */}
+        <section className="relative overflow-hidden" style={{ background: 'var(--bg-deep)' }}>
+          <span className="field w-[360px] h-[360px] -right-32 top-10" style={{ background: 'var(--field-a)', opacity: 0.7 }} />
+          <span className="field w-[280px] h-[280px] -left-24 bottom-0" style={{ background: 'var(--field-b)', opacity: 0.7 }} />
+          <div className="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
+            <SectionHead index="02" title={ui.sections.archive[lang]} note={ui.sections.archiveNote[lang]} />
+            <div className="flex flex-wrap gap-2.5 mb-9" role="group" aria-label="Project filter">
+              {ui.filters.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={filter === item.id}
+                  onClick={() => setFilter(item.id)}
+                  className="filter-btn chip-glass"
+                >
+                  {item.label[lang]}
+                </button>
+              ))}
+            </div>
+
+            {visible.length === 0 ? (
+              <p className="glass rounded-[24px] p-8 font-medium">{ui.sections.empty[lang]}</p>
+            ) : (
+              <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <AnimatePresence mode="popLayout">
+                  {visible.map((project) => (
+                    <motion.article
+                      layout
+                      key={project.slug}
+                      initial={{ opacity: 0, scale: 0.97 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      transition={{ duration: 0.28, ease: EASE }}
+                      className="soft rounded-[24px] p-6 flex flex-col"
+                    >
+                      <p className="eyebrow">{project.context[lang]}</p>
+                      <h3 className="text-lg font-bold tracking-tight mt-2 leading-snug">{project.title}</h3>
+                      <p className="mono text-xs mt-1.5" style={{ color: 'var(--muted)' }}>
+                        {project.role[lang]}
+                      </p>
+                      <p className="mt-3 text-sm leading-relaxed flex-1" style={{ color: 'var(--ink-soft)' }}>
+                        {project.summary[lang]}
+                      </p>
+                      <p className="mt-4 text-sm leading-relaxed">
+                        <strong>{project.metrics[0].value}</strong>{' '}
+                        <span style={{ color: 'var(--muted)' }}>{project.metrics[0].label[lang]}</span>
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 mt-4">
+                        {project.stack.slice(0, 4).map((tech) => (
+                          <span key={tech} className="stack-chip">
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex flex-wrap gap-4 mt-5">
+                        {project.links.map((link) => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-bold text-sm min-h-[44px]"
+                            style={{ color: 'var(--accent)' }}
+                          >
+                            {link.label}
+                            <ArrowUpRight size={15} aria-hidden />
+                          </a>
+                        ))}
+                      </div>
+                    </motion.article>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            )}
+          </div>
+        </section>
+
+        {/* Experience */}
+        <section id="experience" className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24 scroll-mt-28">
+          <SectionHead index="03" title={ui.sections.experience[lang]} />
+          <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-12">
+            <motion.ol
+              variants={stagger}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, margin: '-60px' }}
+              className="grid gap-9"
+            >
+              {experience.map((job) => (
+                <motion.li key={job.company} variants={fadeUp} className="grid sm:grid-cols-[150px_1fr] gap-3 sm:gap-7">
+                  <p className="mono text-xs pt-1.5" style={{ color: 'var(--muted)' }}>
+                    {job.period}
+                  </p>
+                  <div>
+                    <h3 className="text-xl font-bold tracking-tight">{job.company}</h3>
+                    <p className="font-semibold mt-0.5" style={{ color: 'var(--accent)' }}>
+                      {job.role[lang]} · {job.place}
+                    </p>
+                    <ul className="mt-3 grid gap-2">
+                      {job.points[lang].map((point) => (
+                        <li key={point} className="leading-relaxed text-[0.95rem]" style={{ color: 'var(--ink-soft)' }}>
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </motion.li>
+              ))}
+            </motion.ol>
+
+            <motion.div
+              variants={stagger}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, margin: '-60px' }}
+            >
+              <motion.h3 variants={fadeUp} className="eyebrow mb-5">
+                {ui.sections.organization[lang]}
+              </motion.h3>
+              <div className="grid gap-5">
+                {organization.map((org) => (
+                  <motion.article key={org.name} variants={fadeUp} className="soft rounded-[24px] p-6">
+                    <p className="mono text-xs" style={{ color: 'var(--muted)' }}>
+                      {org.period}
+                    </p>
+                    <h4 className="font-bold text-lg tracking-tight mt-2">{org.name}</h4>
+                    <p className="font-semibold text-sm mt-0.5" style={{ color: 'var(--accent)' }}>
+                      {org.role[lang]}
+                    </p>
+                    <ul className="mt-3 grid gap-2">
+                      {org.points[lang].map((point) => (
+                        <li key={point} className="text-sm leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.article>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Skills, education, certifications */}
+        <section id="skills" className="relative overflow-hidden grid-texture scroll-mt-28">
+          <span className="field w-[320px] h-[320px] -left-28 top-16" style={{ background: 'var(--field-a)', opacity: 0.65 }} />
+          <span className="field w-[260px] h-[260px] -right-20 bottom-0" style={{ background: 'var(--field-b)', opacity: 0.65 }} />
+          <div className="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
+            <SectionHead index="04" title={ui.sections.skills[lang]} />
+            <motion.div
+              variants={stagger}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, margin: '-60px' }}
+              className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
+            >
+              {skills.map((group) => (
+                <motion.article key={group.title.en} variants={fadeUp} className="glass rounded-[24px] p-6">
+                  <h3 className="font-bold tracking-tight">{group.title[lang]}</h3>
+                  <div className="flex flex-wrap gap-1.5 mt-4">
+                    {group.items.map((item) => (
+                      <span key={item} className="stack-chip" style={{ background: 'var(--chip)' }}>
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </motion.article>
+              ))}
+            </motion.div>
+
+            <div className="grid lg:grid-cols-2 gap-5 mt-12">
+              <motion.article
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, margin: '-60px' }}
+                className="soft rounded-[24px] p-7"
+              >
+                <p className="eyebrow">{ui.sections.education[lang]}</p>
+                <h3 className="text-xl font-bold tracking-tight mt-3">Institut Teknologi Nasional Bandung</h3>
+                <p className="mt-2 leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
+                  {lang === 'en'
+                    ? 'B.Sc. Informatics, 2022 to 2026. GPA 3.64/4.00, cum laude, 146 credits.'
+                    : 'S1 Informatika, 2022 sampai 2026. IPK 3,64/4,00, cum laude, 146 SKS.'}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+                  {lang === 'en'
+                    ? 'Thesis: intrusion detection from Nginx access logs for XSS and SQL Injection, 99.68% accuracy and 99.29% recall across 38,321 labeled records.'
+                    : 'Skripsi: deteksi intrusi dari log akses Nginx untuk XSS dan SQL Injection, akurasi 99,68% dan recall 99,29% dari 38.321 record berlabel.'}
+                </p>
+              </motion.article>
+
+              <motion.article
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, margin: '-60px' }}
+                className="soft rounded-[24px] p-7"
+              >
+                <p className="eyebrow">{ui.sections.certifications[lang]}</p>
+                <ul className="mt-4 grid gap-3">
+                  {certifications.map((cert) => (
+                    <li key={cert.name} className="flex items-baseline justify-between gap-4">
+                      <span className="font-semibold text-sm leading-snug">{cert.name}</span>
+                      <span className="mono text-xs flex-none" style={{ color: 'var(--muted)' }}>
+                        {cert.issuer}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.article>
+            </div>
+          </div>
+        </section>
+
+        {/* Contact */}
+        <section id="contact" className="relative overflow-hidden scroll-mt-28">
+          <span className="field w-[420px] h-[420px] -right-32 -top-20" style={{ background: 'var(--field-b)' }} />
+          <span className="field w-[320px] h-[320px] -left-24 bottom-0" style={{ background: 'var(--field-a)' }} />
+          <span className="watermark text-[10rem] left-4 bottom-2 hidden md:block">ZA</span>
+          <div className="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, margin: '-60px' }}
+              className="glass rounded-[32px] p-8 sm:p-12 max-w-3xl"
+            >
+              <p className="eyebrow">05 · {ui.nav.contact[lang]}</p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-3 leading-tight">
+                {ui.sections.contactTitle[lang]}
+              </h2>
+              <p className="mt-4 leading-relaxed font-medium" style={{ color: 'var(--ink-soft)' }}>
+                {ui.sections.contactBody[lang]}
+              </p>
+              <div className="flex flex-wrap gap-3 mt-8">
+                <a href={`mailto:${profile.email}`} className="btn-primary">
+                  <Mail size={17} aria-hidden />
+                  {profile.email}
+                </a>
+                <button type="button" onClick={copyEmail} className="btn-glass chip-glass">
+                  {copied ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}
+                  {copied ? ui.sections.copied[lang] : ui.sections.copyEmail[lang]}
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-3 mt-4">
+                <a href={profile.whatsapp} target="_blank" rel="noreferrer" className="btn-glass chip-glass">
+                  <MessageCircle size={17} aria-hidden /> WhatsApp
+                </a>
+                <a href={profile.github} target="_blank" rel="noreferrer" className="btn-glass chip-glass">
+                  <GitBranch size={17} aria-hidden /> GitHub
+                </a>
+                <a href={profile.linkedin} target="_blank" rel="noreferrer" className="btn-glass chip-glass">
+                  <BriefcaseBusiness size={17} aria-hidden /> LinkedIn
+                </a>
+                <a href={profile.cv} download className="btn-glass chip-glass">
+                  <Download size={17} aria-hidden /> {ui.hero.secondary[lang]}
+                </a>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t" style={{ borderColor: 'var(--line)' }}>
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-wrap items-center gap-3 justify-between">
+          <p className="font-bold">
+            ZA<span style={{ color: 'var(--accent)' }}>.</span>{' '}
+            <span className="font-medium" style={{ color: 'var(--muted)' }}>
+              Zhillan Azmi, Bandung
+            </span>
+          </p>
+          <p className="mono text-xs" style={{ color: 'var(--muted)' }}>
+            React · TypeScript · Tailwind CSS · Framer Motion
+          </p>
+        </div>
+      </footer>
+    </MotionConfig>
+  )
+}
