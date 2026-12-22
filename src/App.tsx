@@ -262,7 +262,8 @@ export default function App() {
           <span className="watermark text-[11rem] right-2 top-28 hidden md:block">ZA</span>
 
           <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-32 sm:pt-40 pb-16">
-            <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 items-start">
+            <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-8 items-start">
+              <div className="grid gap-4">
               <motion.div
                 variants={stagger}
                 initial="hidden"
@@ -302,34 +303,6 @@ export default function App() {
                   {ui.hero.seeking[lang]}
                 </motion.p>
               </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 26 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.15, ease: EASE }}
-                className="grid gap-4"
-              >
-                <figure
-                  className="relative overflow-hidden rounded-[28px]"
-                  style={{ border: '1px solid var(--glass-border)', boxShadow: 'var(--glass-shadow)' }}
-                >
-                  <img
-                    src="/zhillan-azmi.jpg"
-                    alt="Zhillan Azmi"
-                    className="w-full h-[380px] sm:h-[440px] object-cover"
-                    style={{ objectPosition: 'center 16%' }}
-                    loading="eager"
-                  />
-                  <figcaption
-                    className="glass absolute left-4 bottom-4 rounded-full px-4 py-2 text-sm font-bold"
-                    style={{ background: 'color-mix(in srgb, var(--surface) 85%, transparent)' }}
-                  >
-                    Zhillan Azmi
-                    <span className="mono text-xs font-semibold ml-2" style={{ color: 'var(--muted)' }}>
-                      Bandung, Indonesia
-                    </span>
-                  </figcaption>
-                </figure>
                 <div className="glass rounded-[28px] p-6">
                   <p className="eyebrow">{ui.hero.snapshot[lang]}</p>
                   <div className="grid gap-3 mt-4">
@@ -351,6 +324,35 @@ export default function App() {
                     ))}
                   </div>
                 </div>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 26 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.15, ease: EASE }}
+                className="grid gap-4"
+              >
+                <figure
+                  className="relative overflow-hidden rounded-[28px]"
+                  style={{ border: '1px solid var(--glass-border)', boxShadow: 'var(--glass-shadow)' }}
+                >
+                  <img
+                    src="/zhillan-azmi.jpg"
+                    alt="Zhillan Azmi"
+                    className="w-full h-[520px] sm:h-[660px] lg:h-[800px] object-cover"
+                    style={{ objectPosition: 'center 16%' }}
+                    loading="eager"
+                  />
+                  <figcaption
+                    className="glass absolute left-4 bottom-4 rounded-full px-4 py-2 text-sm font-bold"
+                    style={{ background: 'color-mix(in srgb, var(--surface) 85%, transparent)' }}
+                  >
+                    Zhillan Azmi
+                    <span className="mono text-xs font-semibold ml-2" style={{ color: 'var(--muted)' }}>
+                      Bandung, Indonesia
+                    </span>
+                  </figcaption>
+                </figure>
                 <div className="flex gap-3">
                   <a href={profile.github} target="_blank" rel="noreferrer" className="glass rounded-full px-5 min-h-[48px] inline-flex items-center gap-2 font-bold text-sm">
                     <GitBranch size={17} aria-hidden /> GitHub
