@@ -176,7 +176,10 @@ export default function App() {
     document.documentElement.lang = lang === 'id' ? 'id' : 'en'
   }, [theme, lang])
 
-  const featured = projects.filter((p) => p.featured)
+  const featuredOrder = ['timah-sop', 'wms-alita', 'weblog-ids', 'finflow']
+  const featured = projects
+    .filter((p) => p.featured)
+    .sort((a, b) => featuredOrder.indexOf(a.slug) - featuredOrder.indexOf(b.slug))
   const visible = useMemo(
     () => (filter === 'all' ? projects : projects.filter((p) => p.categories.includes(filter))),
     [filter],

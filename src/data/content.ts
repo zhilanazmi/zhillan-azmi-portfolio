@@ -213,6 +213,22 @@ export const projects: Project[] = [
     links: [{ label: 'GitHub', url: 'https://github.com/zhilanazmi/timahdoc' }],
     featured: true,
     visual: 'flow',
+    screenshots: [
+      {
+        src: '/projects/timah-dashboard.jpg',
+        alt: {
+          en: 'SOP management dashboard with document and flowchart charts per department',
+          id: 'Dashboard manajemen SOP dengan grafik dokumen dan flowchart per departemen',
+        },
+      },
+      {
+        src: '/projects/timah-sop-list.jpg',
+        alt: {
+          en: 'Product Planning SOP document list, document details blurred',
+          id: 'Daftar dokumen SOP Product Planning, detail dokumen diburamkan',
+        },
+      },
+    ],
   },
   {
     slug: 'wms-alita',
