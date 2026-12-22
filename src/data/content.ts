@@ -312,6 +312,22 @@ export const projects: Project[] = [
     ],
     featured: true,
     visual: 'finance',
+    screenshots: [
+      {
+        src: '/projects/finflow-analitik.jpg',
+        alt: {
+          en: 'FinFlow smart analytics cash flow chart for the last 30 days',
+          id: 'Grafik arus kas 30 hari di analitik cerdas FinFlow',
+        },
+      },
+      {
+        src: '/projects/finflow-dashboard.jpg',
+        alt: {
+          en: 'FinFlow finance dashboard with quick summary cards, amounts masked',
+          id: 'Dashboard keuangan FinFlow dengan kartu ringkasan cepat, nominal disamarkan',
+        },
+      },
+    ],
   },
   {
     slug: 'timah-business-process',
