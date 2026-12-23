@@ -461,8 +461,32 @@ export const projects: Project[] = [
         label: 'Publication',
         url: 'https://garuda.kemdiktisaintek.go.id/documents/detail/6748042',
       },
+      { label: 'GitHub', url: 'https://github.com/zhilanazmi/konselor-project' },
     ],
     visual: 'board',
+    screenshots: [
+      {
+        src: '/projects/konselor-dashboard.jpg',
+        alt: {
+          en: 'KonselorKita counselor dashboard for SMPN 40 Bandung',
+          id: 'Dashboard guru BK KonselorKita SMPN 40 Bandung',
+        },
+      },
+      {
+        src: '/projects/konselor-individu.jpg',
+        alt: {
+          en: 'Individual counseling records with filters and status',
+          id: 'Daftar konseling individual dengan filter dan status',
+        },
+      },
+      {
+        src: '/projects/konselor-permohonan.jpg',
+        alt: {
+          en: 'Counseling requests with approval status',
+          id: 'Permohonan konseling dengan status persetujuan',
+        },
+      },
+    ],
   },
   {
     slug: 'mangrove-dashboard',
