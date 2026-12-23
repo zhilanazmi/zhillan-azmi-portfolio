@@ -515,7 +515,7 @@ export default function App() {
                 variants={stagger}
                 initial="hidden"
                 animate="show"
-                className="glass rounded-[28px] p-7 sm:p-10"
+                className="glass hero-float-a rounded-[28px] p-7 sm:p-10 text-center md:text-left"
               >
                 <motion.p variants={fadeUp} className="eyebrow">
                   {ui.hero.eyebrow[lang]}
@@ -536,7 +536,7 @@ export default function App() {
                 >
                   {ui.hero.summary[lang]}
                 </motion.p>
-                <motion.div variants={fadeUp} className="flex flex-wrap gap-3 mt-7">
+                <motion.div variants={fadeUp} className="flex flex-wrap justify-center md:justify-start gap-3 mt-7">
                   <a href="#projects" className="btn-primary">
                     {ui.hero.primary[lang]}
                     <ArrowDown size={17} aria-hidden />
@@ -550,7 +550,7 @@ export default function App() {
                   {ui.hero.seeking[lang]}
                 </motion.p>
               </motion.div>
-                <div className="glass rounded-[28px] p-6">
+                <div className="glass rounded-[28px] p-6 text-center md:text-left">
                   <p className="eyebrow">{ui.hero.snapshot[lang]}</p>
                   <div className="grid gap-3 mt-4">
                     {[
@@ -561,10 +561,10 @@ export default function App() {
                     ].map(([name, fact]) => (
                       <div
                         key={name}
-                        className="soft rounded-2xl px-4 py-3.5 flex items-baseline justify-between gap-3"
+                        className="soft rounded-2xl px-4 py-3.5 flex flex-col items-center gap-1 text-center md:flex-row md:items-baseline md:justify-between md:gap-3 md:text-left"
                       >
                         <span className="font-bold text-sm">{name}</span>
-                        <span className="mono text-xs text-right" style={{ color: 'var(--muted)' }}>
+                        <span className="mono text-xs text-center md:text-right" style={{ color: 'var(--muted)' }}>
                           {fact}
                         </span>
                       </div>
@@ -580,7 +580,7 @@ export default function App() {
                 className="grid gap-4"
               >
                 <figure
-                  className="relative overflow-hidden rounded-[28px]"
+                  className="hero-float-b relative overflow-hidden rounded-[28px]"
                   style={{ border: '1px solid var(--glass-border)', boxShadow: 'var(--glass-shadow)' }}
                 >
                   <img
@@ -591,7 +591,7 @@ export default function App() {
                     loading="eager"
                   />
                   <figcaption
-                    className="glass absolute left-4 bottom-4 rounded-full px-4 py-2 text-sm font-bold"
+                    className="glass absolute left-1/2 -translate-x-1/2 whitespace-nowrap md:left-4 md:translate-x-0 bottom-4 rounded-full px-4 py-2 text-sm font-bold"
                     style={{ background: 'color-mix(in srgb, var(--surface) 85%, transparent)' }}
                   >
                     Zhillan Azmi
@@ -600,7 +600,7 @@ export default function App() {
                     </span>
                   </figcaption>
                 </figure>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap justify-center md:justify-start gap-3">
                   <a href={profile.github} target="_blank" rel="noreferrer" className="glass rounded-full px-5 min-h-[48px] inline-flex items-center gap-2 font-bold text-sm">
                     <GitBranch size={17} aria-hidden /> GitHub
                   </a>
@@ -622,7 +622,7 @@ export default function App() {
               viewport={{ once: true, margin: '-60px' }}
               className="mt-10"
             >
-              <motion.h2 variants={fadeUp} className="eyebrow mb-4">
+              <motion.h2 variants={fadeUp} className="eyebrow mb-4 text-center md:text-left">
                 {ui.proof.title[lang]}
               </motion.h2>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -630,7 +630,7 @@ export default function App() {
                   <motion.div
                     key={item.value}
                     variants={fadeUp}
-                    className={`glass rounded-[24px] p-6 ${i === 0 ? 'col-span-2' : ''} ${i >= 3 ? 'lg:col-span-2' : ''}`}
+                    className={`glass rounded-[24px] p-6 text-center md:text-left ${i === 0 ? 'col-span-2' : ''} ${i >= 3 ? 'lg:col-span-2' : ''}`}
                   >
                     <p className={`${i === 0 ? 'text-5xl' : 'text-3xl'} font-bold tracking-tight`}>
                       {item.value}
