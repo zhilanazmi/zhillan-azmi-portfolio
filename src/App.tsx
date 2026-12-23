@@ -644,6 +644,29 @@ export default function App() {
                       transition={{ duration: 0.28, ease: EASE }}
                       className="soft rounded-[24px] p-6 flex flex-col"
                     >
+                      {project.screenshots && project.screenshots.length > 0 ? (
+                        <div className="relative mb-9">
+                          <img
+                            src={project.screenshots[0].src}
+                            alt={project.screenshots[0].alt[lang]}
+                            loading="lazy"
+                            className="w-full rounded-2xl"
+                            style={{ border: '1px solid var(--line)' }}
+                          />
+                          {project.screenshots[1] ? (
+                            <img
+                              src={project.screenshots[1].src}
+                              alt={project.screenshots[1].alt[lang]}
+                              loading="lazy"
+                              className="absolute right-2 -bottom-6 w-[58%] rounded-xl"
+                              style={{
+                                border: '1px solid var(--line)',
+                                boxShadow: '0 18px 36px rgba(16,24,32,0.25)',
+                              }}
+                            />
+                          ) : null}
+                        </div>
+                      ) : null}
                       <p className="eyebrow">{project.context[lang]}</p>
                       <h3 className="text-lg font-bold tracking-tight mt-2 leading-snug">{project.title}</h3>
                       <p className="mono text-xs mt-1.5" style={{ color: 'var(--muted)' }}>

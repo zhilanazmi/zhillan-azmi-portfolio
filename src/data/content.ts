@@ -459,6 +459,29 @@ export const projects: Project[] = [
     stack: ['React', 'TypeScript', 'Recharts', 'Tailwind CSS'],
     links: [{ label: 'Live app', url: 'https://mangrove-dashboard.vercel.app/' }],
     visual: 'map',
+    screenshots: [
+      {
+        src: '/projects/mangrove-hero.jpg',
+        alt: {
+          en: 'Monitor Mangrove Blanakan dashboard hero with aerial mangrove photo',
+          id: 'Hero dashboard Monitor Mangrove Blanakan dengan foto udara mangrove',
+        },
+      },
+      {
+        src: '/projects/mangrove-klasifikasi.jpg',
+        alt: {
+          en: 'Mangrove classification panel with 2030 LSTM projection chart',
+          id: 'Panel klasifikasi mangrove dengan grafik proyeksi LSTM 2030',
+        },
+      },
+      {
+        src: '/projects/mangrove-lokasi.jpg',
+        alt: {
+          en: 'Satellite location map of mangrove sites in Blanakan',
+          id: 'Peta satelit lokasi mangrove di Blanakan',
+        },
+      },
+    ],
   },
   {
     slug: 'dashboard-dbd',
