@@ -576,8 +576,34 @@ export const projects: Project[] = [
     },
     metrics: [{ value: '10', label: { en: 'page sections', id: 'section halaman' } }],
     stack: ['React', 'TypeScript', 'Framer Motion', 'React Three Fiber'],
-    links: [{ label: 'GitHub', url: 'https://github.com/zhilanazmi/cocopeatfi-landing-page' }],
+    links: [
+      { label: 'Live site', url: 'https://cocopeatfi.netlify.app/' },
+      { label: 'GitHub', url: 'https://github.com/zhilanazmi/cocopeatfi-landing-page' },
+    ],
     visual: 'page',
+    screenshots: [
+      {
+        src: '/projects/cocopeat-hero.jpg',
+        alt: {
+          en: 'CocoPeatFi English hero with coconut plantation photo',
+          id: 'Hero CocoPeatFi versi Inggris dengan foto perkebunan kelapa',
+        },
+      },
+      {
+        src: '/projects/cocopeat-products.jpg',
+        alt: {
+          en: 'CocoPeatFi export product catalog with cocopeat blocks',
+          id: 'Katalog produk ekspor CocoPeatFi dengan cocopeat block',
+        },
+      },
+      {
+        src: '/projects/cocopeat-hero-mandarin.jpg',
+        alt: {
+          en: 'CocoPeatFi hero in Mandarin',
+          id: 'Hero CocoPeatFi versi Mandarin',
+        },
+      },
+    ],
   },
   {
     slug: 'website-cv',
