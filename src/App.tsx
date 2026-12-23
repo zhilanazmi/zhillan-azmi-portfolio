@@ -59,17 +59,27 @@ function useLocalState<T extends string>(key: string, initial: T) {
   return [value, setValue] as const
 }
 
-function ProjectVisual({ project, lang }: { project: Project; lang: Lang }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(null)
+
+function ScreenshotLightbox({
+  project,
+  lang,
+  index,
+  setIndex,
+}: {
+  project: Project
+  lang: Lang
+  index: number | null
+  setIndex: (index: number | null) => void
+}) {
   const shots = project.screenshots ?? []
+  const current = index === null ? null : shots[index]
 
   useEffect(() => {
-    if (openIndex === null) return
+    if (index === null) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenIndex(null)
-      if (event.key === 'ArrowRight') setOpenIndex((i) => (i === null ? i : (i + 1) % shots.length))
-      if (event.key === 'ArrowLeft')
-        setOpenIndex((i) => (i === null ? i : (i - 1 + shots.length) % shots.length))
+      if (event.key === 'Escape') setIndex(null)
+      if (event.key === 'ArrowRight') setIndex((index + 1) % shots.length)
+      if (event.key === 'ArrowLeft') setIndex((index - 1 + shots.length) % shots.length)
     }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -77,11 +87,176 @@ function ProjectVisual({ project, lang }: { project: Project; lang: Lang }) {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [openIndex, shots.length])
+  }, [index, shots.length, setIndex])
+
+  return (
+    <AnimatePresence>
+      {current && index !== null ? (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8 overflow-hidden"
+          style={{ background: 'rgba(10,14,16,0.72)', backdropFilter: 'blur(12px) saturate(140%)' }}
+          onClick={() => setIndex(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={current.alt[lang]}
+        >
+          <span className="field w-[320px] h-[320px] -left-24 -top-24" style={{ background: 'var(--field-a)', opacity: 0.5 }} aria-hidden />
+          <span className="field w-[260px] h-[260px] -right-20 -bottom-20" style={{ background: 'var(--field-b)', opacity: 0.5 }} aria-hidden />
+          <motion.figure
+            initial={{ opacity: 0, scale: 0.96, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.28, ease: EASE }}
+            className="soft relative w-full max-w-5xl rounded-[28px] p-3 sm:p-4"
+            style={{ boxShadow: '0 40px 100px rgba(0,0,0,0.45)' }}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 px-2 pt-1 pb-3">
+              <div className="min-w-0">
+                <p className="font-bold tracking-tight truncate">{project.title}</p>
+                <p className="mono text-[0.7rem] truncate" style={{ color: 'var(--muted)' }}>
+                  {project.slug} · {lang === 'id' ? 'screenshot' : 'screenshots'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="chip-glass mono text-xs rounded-full px-3 py-1.5">
+                  {index + 1} / {shots.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIndex(null)}
+                  className="chip-glass w-10 h-10 rounded-full inline-flex items-center justify-center cursor-pointer"
+                  aria-label={lang === 'id' ? 'Tutup' : 'Close'}
+                >
+                  <X size={18} aria-hidden />
+                </button>
+              </div>
+            </div>
+            <div className="relative">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={current.src}
+                  src={current.src}
+                  alt={current.alt[lang]}
+                  initial={{ opacity: 0, scale: 0.995 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="w-full max-h-[68vh] object-contain rounded-[20px]"
+                  style={{ background: 'var(--bg-deep)', border: '1px solid var(--line)' }}
+                />
+              </AnimatePresence>
+              {shots.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setIndex((index - 1 + shots.length) % shots.length)}
+                    className="glass absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full inline-flex items-center justify-center cursor-pointer"
+                    style={{ background: 'color-mix(in srgb, var(--surface) 88%, transparent)' }}
+                    aria-label={lang === 'id' ? 'Screenshot sebelumnya' : 'Previous screenshot'}
+                  >
+                    <ChevronLeft size={22} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIndex((index + 1) % shots.length)}
+                    className="glass absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full inline-flex items-center justify-center cursor-pointer"
+                    style={{ background: 'color-mix(in srgb, var(--surface) 88%, transparent)' }}
+                    aria-label={lang === 'id' ? 'Screenshot berikutnya' : 'Next screenshot'}
+                  >
+                    <ChevronRight size={22} aria-hidden />
+                  </button>
+                </>
+              ) : null}
+            </div>
+            <figcaption className="flex flex-wrap items-center justify-between gap-3 px-2 pt-3 pb-1">
+              <span className="text-sm font-semibold max-w-xl">{current.alt[lang]}</span>
+              {shots.length > 1 ? (
+                <div className="flex gap-2">
+                  {shots.map((shot, i) => (
+                    <button
+                      key={shot.src}
+                      type="button"
+                      onClick={() => setIndex(i)}
+                      className="cursor-pointer rounded-xl overflow-hidden"
+                      style={{
+                        border: i === index ? '2px solid var(--accent)' : '1px solid var(--line)',
+                        opacity: i === index ? 1 : 0.65,
+                      }}
+                      aria-label={`${lang === 'id' ? 'Lihat screenshot' : 'View screenshot'} ${i + 1}`}
+                      aria-pressed={i === index}
+                    >
+                      <img src={shot.src} alt="" loading="lazy" className="w-16 h-10 object-cover block" />
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </figcaption>
+          </motion.figure>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  )
+}
+
+function ArchiveThumb({ project, lang }: { project: Project; lang: Lang }) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const shots = project.screenshots ?? []
+  if (shots.length === 0) return null
+  const [main, overlay] = shots
+  return (
+    <div className="relative mb-9">
+      <button
+        type="button"
+        onClick={() => setOpenIndex(0)}
+        className="block w-full cursor-zoom-in"
+        aria-label={`${lang === 'id' ? 'Perbesar screenshot' : 'Enlarge screenshot'}: ${main.alt[lang]}`}
+      >
+        <img
+          src={main.src}
+          alt={main.alt[lang]}
+          loading="lazy"
+          className="w-full rounded-2xl"
+          style={{ border: '1px solid var(--line)' }}
+        />
+      </button>
+      {overlay ? (
+        <button
+          type="button"
+          onClick={() => setOpenIndex(1)}
+          className="absolute right-2 -bottom-6 w-[58%] cursor-zoom-in"
+          aria-label={`${lang === 'id' ? 'Perbesar screenshot' : 'Enlarge screenshot'}: ${overlay.alt[lang]}`}
+        >
+          <img
+            src={overlay.src}
+            alt={overlay.alt[lang]}
+            loading="lazy"
+            className="w-full rounded-xl"
+            style={{ border: '1px solid var(--line)', boxShadow: '0 18px 36px rgba(16,24,32,0.25)' }}
+          />
+        </button>
+      ) : null}
+      <span
+        className="glass mono text-[0.65rem] font-semibold absolute left-3 top-3 rounded-full px-2.5 py-1 inline-flex items-center gap-1 pointer-events-none"
+        style={{ background: 'color-mix(in srgb, var(--surface) 85%, transparent)' }}
+      >
+        <Maximize2 size={11} aria-hidden />
+        {lang === 'id' ? 'klik untuk perbesar' : 'click to enlarge'}
+      </span>
+      <ScreenshotLightbox project={project} lang={lang} index={openIndex} setIndex={setOpenIndex} />
+    </div>
+  )
+}
+
+function ProjectVisual({ project, lang }: { project: Project; lang: Lang }) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const shots = project.screenshots ?? []
 
   if (shots.length > 0) {
     const [main, overlay] = shots
-    const current = openIndex === null ? null : shots[openIndex]
     return (
       <div className="relative pb-14 sm:pb-16">
         <button
@@ -122,73 +297,7 @@ function ProjectVisual({ project, lang }: { project: Project; lang: Lang }) {
           {project.slug} · {lang === 'id' ? 'klik untuk perbesar' : 'click to enlarge'}
         </span>
 
-        <AnimatePresence>
-          {current ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8"
-              style={{ background: 'rgba(10,14,16,0.78)', backdropFilter: 'blur(10px)' }}
-              onClick={() => setOpenIndex(null)}
-              role="dialog"
-              aria-modal="true"
-              aria-label={current.alt[lang]}
-            >
-              <motion.figure
-                initial={{ opacity: 0, scale: 0.96, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97, y: 8 }}
-                transition={{ duration: 0.25 }}
-                className="relative w-full max-w-6xl"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <img
-                  src={current.src}
-                  alt={current.alt[lang]}
-                  className="w-full max-h-[82vh] object-contain rounded-2xl bg-white"
-                  style={{ boxShadow: '0 32px 80px rgba(0,0,0,0.45)' }}
-                />
-                <figcaption className="mt-4 flex items-center justify-between gap-4 text-white">
-                  <span className="text-sm font-semibold">{current.alt[lang]}</span>
-                  <span className="mono text-xs opacity-80">
-                    {(openIndex ?? 0) + 1} / {shots.length}
-                  </span>
-                </figcaption>
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(null)}
-                  className="absolute -top-3 -right-3 w-11 h-11 rounded-full bg-white text-black inline-flex items-center justify-center shadow-lg cursor-pointer"
-                  aria-label={lang === 'id' ? 'Tutup' : 'Close'}
-                >
-                  <X size={20} aria-hidden />
-                </button>
-                {shots.length > 1 ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenIndex((i) => (i === null ? i : (i - 1 + shots.length) % shots.length))
-                      }
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 text-black inline-flex items-center justify-center shadow-lg cursor-pointer"
-                      aria-label={lang === 'id' ? 'Screenshot sebelumnya' : 'Previous screenshot'}
-                    >
-                      <ChevronLeft size={22} aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setOpenIndex((i) => (i === null ? i : (i + 1) % shots.length))}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 text-black inline-flex items-center justify-center shadow-lg cursor-pointer"
-                      aria-label={lang === 'id' ? 'Screenshot berikutnya' : 'Next screenshot'}
-                    >
-                      <ChevronRight size={22} aria-hidden />
-                    </button>
-                  </>
-                ) : null}
-              </motion.figure>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+        <ScreenshotLightbox project={project} lang={lang} index={openIndex} setIndex={setOpenIndex} />
       </div>
     )
   }
@@ -644,29 +753,7 @@ export default function App() {
                       transition={{ duration: 0.28, ease: EASE }}
                       className="soft rounded-[24px] p-6 flex flex-col"
                     >
-                      {project.screenshots && project.screenshots.length > 0 ? (
-                        <div className="relative mb-9">
-                          <img
-                            src={project.screenshots[0].src}
-                            alt={project.screenshots[0].alt[lang]}
-                            loading="lazy"
-                            className="w-full rounded-2xl"
-                            style={{ border: '1px solid var(--line)' }}
-                          />
-                          {project.screenshots[1] ? (
-                            <img
-                              src={project.screenshots[1].src}
-                              alt={project.screenshots[1].alt[lang]}
-                              loading="lazy"
-                              className="absolute right-2 -bottom-6 w-[58%] rounded-xl"
-                              style={{
-                                border: '1px solid var(--line)',
-                                boxShadow: '0 18px 36px rgba(16,24,32,0.25)',
-                              }}
-                            />
-                          ) : null}
-                        </div>
-                      ) : null}
+                      <ArchiveThumb project={project} lang={lang} />
                       <p className="eyebrow">{project.context[lang]}</p>
                       <h3 className="text-lg font-bold tracking-tight mt-2 leading-snug">{project.title}</h3>
                       <p className="mono text-xs mt-1.5" style={{ color: 'var(--muted)' }}>
