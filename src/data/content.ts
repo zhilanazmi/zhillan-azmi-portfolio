@@ -100,7 +100,7 @@ export const ui = {
         },
       },
       {
-        value: '14',
+        value: '13',
         label: {
           en: 'documented projects, from warehouse systems to dashboards',
           id: 'proyek terdokumentasi, dari sistem gudang sampai dashboard',
@@ -524,25 +524,22 @@ export const projects: Project[] = [
     stack: ['Python', 'Streamlit', 'Gemini API'],
     links: [{ label: 'GitHub', url: 'https://github.com/zhilanazmi/datadbd-dashboard' }],
     visual: 'data',
-  },
-  {
-    slug: 'dengue-watch',
-    title: 'Dengue Watch Jawa Barat',
-    categories: ['data', 'frontend'],
-    context: { en: 'Course project', id: 'Proyek kuliah' },
-    role: { en: 'Fullstack developer', id: 'Fullstack developer' },
-    summary: {
-      en: 'A choropleth risk map for dengue in West Java, with AI insights, a risk check tool, and data export.',
-      id: 'Peta risiko choropleth DBD di Jawa Barat, dengan AI insights, alat cek risiko, dan ekspor data.',
-    },
-    highlights: {
-      en: ['Five pages and nine dashboard components, including the risk map and admin panel.'],
-      id: ['Lima halaman dan sembilan komponen dashboard, termasuk peta risiko dan panel admin.'],
-    },
-    metrics: [{ value: '9', label: { en: 'dashboard components', id: 'komponen dashboard' } }],
-    stack: ['React', 'TypeScript', 'Leaflet', 'Recharts'],
-    links: [{ label: 'GitHub', url: 'https://github.com/zhilanazmi/dengue-watch-jawa-barat' }],
-    visual: 'map',
+    screenshots: [
+      {
+        src: '/projects/dbd-dashboard.jpg',
+        alt: {
+          en: 'Dashboard DBD Jawa Barat overview with total cases and top regencies',
+          id: 'Overview Dashboard DBD Jawa Barat dengan total kasus dan wilayah tertinggi',
+        },
+      },
+      {
+        src: '/projects/dbd-visualisasi.jpg',
+        alt: {
+          en: 'Dengue trend charts, heatmap, and distribution by regency',
+          id: 'Grafik tren DBD, heatmap, dan distribusi per wilayah',
+        },
+      },
+    ],
   },
   {
     slug: 'laundrypay',
