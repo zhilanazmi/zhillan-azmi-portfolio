@@ -100,7 +100,7 @@ export const ui = {
         },
       },
       {
-        value: '13',
+        value: '12',
         label: {
           en: 'documented projects, from warehouse systems to dashboards',
           id: 'proyek terdokumentasi, dari sistem gudang sampai dashboard',
@@ -628,25 +628,6 @@ export const projects: Project[] = [
         },
       },
     ],
-  },
-  {
-    slug: 'website-cv',
-    title: 'Website CV',
-    categories: ['frontend'],
-    context: { en: 'Personal project', id: 'Proyek pribadi' },
-    role: { en: 'Frontend developer', id: 'Frontend developer' },
-    summary: {
-      en: 'The previous web version of my CV, bilingual, with content managed in central data files. This portfolio is its successor.',
-      id: 'Versi web CV saya sebelumnya, dwibahasa, dengan konten dikelola di file data terpusat. Portfolio ini penerusnya.',
-    },
-    highlights: {
-      en: ['Three pages: home, resume, and projects, in English and Indonesian.'],
-      id: ['Tiga halaman: beranda, resume, dan projects, dalam Bahasa Inggris dan Indonesia.'],
-    },
-    metrics: [{ value: '2', label: { en: 'languages', id: 'bahasa' } }],
-    stack: ['React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui'],
-    links: [{ label: 'Live site', url: 'https://zhillanazmi.id' }],
-    visual: 'page',
   },
 ]
 
