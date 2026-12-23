@@ -264,27 +264,29 @@ a {
   top: 1rem;
 }
 
-/* Mobile hero: the glass intro card and portrait drift gently out of
+/* Mobile hero: the glass intro card and portrait float clearly out of
    phase so the stacked hero feels suspended over the colour fields,
-   instead of sitting flat. Transform-only, so nothing reflows, and
-   desktop keeps the still split-editorial composition. */
+   instead of sitting flat. The travel is deliberately readable at a
+   glance (the owner asked for visible floating, not a hint of it),
+   while transform-only motion means nothing reflows. Desktop keeps
+   the still split-editorial composition. */
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   .hero-float-a {
-    animation: hero-float 5.5s ease-in-out infinite alternate;
+    animation: hero-float 3.6s ease-in-out infinite alternate;
     will-change: transform;
   }
 
   .hero-float-b {
-    animation: hero-float 6.5s ease-in-out -3s infinite alternate-reverse;
+    animation: hero-float 4.4s ease-in-out -2.2s infinite alternate-reverse;
     will-change: transform;
   }
 
   @keyframes hero-float {
     from {
-      transform: translateY(3px);
+      transform: translateY(6px);
     }
     to {
-      transform: translateY(-6px);
+      transform: translateY(-12px);
     }
   }
 }
