@@ -397,6 +397,29 @@ export const projects: Project[] = [
       { label: 'GitHub', url: 'https://github.com/zhilanazmi/JobTracker' },
     ],
     visual: 'board',
+    screenshots: [
+      {
+        src: '/projects/jobtracker-dashboard.jpg',
+        alt: {
+          en: 'JobTracker dashboard with follow-up list and application funnel',
+          id: 'Dashboard JobTracker dengan daftar tindak lanjut dan funnel lamaran',
+        },
+      },
+      {
+        src: '/projects/jobtracker-landing.jpg',
+        alt: {
+          en: 'JobTracker landing page with application pipeline preview',
+          id: 'Landing page JobTracker dengan pratinjau pipeline lamaran',
+        },
+      },
+      {
+        src: '/projects/jobtracker-kanban.jpg',
+        alt: {
+          en: 'JobTracker kanban board by application status, company names blurred',
+          id: 'Papan kanban JobTracker per status lamaran, nama perusahaan diblur',
+        },
+      },
+    ],
   },
   {
     slug: 'tedxitenas',
