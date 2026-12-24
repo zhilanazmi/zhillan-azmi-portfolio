@@ -269,7 +269,7 @@ function ProjectVisual({ project, lang }: { project: Project; lang: Lang }) {
             src={main.src}
             alt={main.alt[lang]}
             loading="lazy"
-            className="w-full rounded-[20px]"
+            className="w-full aspect-[16/10] object-cover rounded-[20px]"
             style={{ border: '1px solid var(--line)', boxShadow: 'var(--glass-shadow)' }}
           />
         </button>
@@ -825,13 +825,13 @@ export default function App() {
                       ))}
                     </ul>
                     {'photo' in job && job.photo ? (
-                      <figure className="relative mt-5 max-w-md">
+                      <figure className="relative mt-6 max-w-xl">
                         <img
                           src={job.photo.src}
                           alt={job.photo.alt[lang]}
                           loading="lazy"
-                          className="w-full rounded-[20px]"
-                          style={{ border: '1px solid var(--line)', boxShadow: 'var(--glass-shadow)' }}
+                          className="w-full aspect-[16/10] object-cover rounded-[20px]"
+                          style={{ border: '1px solid var(--line)', boxShadow: 'var(--glass-shadow)', objectPosition: 'center 58%' }}
                         />
                         <figcaption
                           className="glass mono text-[0.7rem] font-semibold absolute left-3 bottom-3 rounded-full px-3 py-1.5"
