@@ -824,6 +824,23 @@ export default function App() {
                         </li>
                       ))}
                     </ul>
+                    {'photo' in job && job.photo ? (
+                      <figure className="relative mt-5 max-w-md">
+                        <img
+                          src={job.photo.src}
+                          alt={job.photo.alt[lang]}
+                          loading="lazy"
+                          className="w-full rounded-[20px]"
+                          style={{ border: '1px solid var(--line)', boxShadow: 'var(--glass-shadow)' }}
+                        />
+                        <figcaption
+                          className="glass mono text-[0.7rem] font-semibold absolute left-3 bottom-3 rounded-full px-3 py-1.5"
+                          style={{ background: 'color-mix(in srgb, var(--surface) 88%, transparent)' }}
+                        >
+                          {job.photo.caption[lang]}
+                        </figcaption>
+                      </figure>
+                    ) : null}
                   </div>
                 </motion.li>
               ))}

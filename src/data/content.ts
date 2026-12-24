@@ -635,6 +635,17 @@ export const experience = [
   {
     company: 'PT Timah Industri',
     place: 'Cilegon, Banten',
+    photo: {
+      src: '/timah-presentasi.jpg',
+      alt: {
+        en: 'Zhillan Azmi presenting the business process flowchart system at PT Timah Industri',
+        id: 'Zhillan Azmi mempresentasikan sistem flowchart proses bisnis di PT Timah Industri',
+      },
+      caption: {
+        en: 'Presenting the flowchart editor to the PT Timah Industri team',
+        id: 'Presentasi editor flowchart ke tim PT Timah Industri',
+      },
+    },
     role: { en: 'Fullstack Developer Intern', id: 'Intern Fullstack Developer' },
     period: 'Feb 2025 - Jul 2025',
     points: {
