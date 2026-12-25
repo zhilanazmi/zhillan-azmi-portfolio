@@ -71,10 +71,10 @@ export const ui = {
     title: { en: 'Proof, not adjectives', id: 'Bukti, bukan kata sifat' },
     items: [
       {
-        value: '99.68%',
+        value: '38,321',
         label: {
-          en: 'thesis IDS accuracy across 38,321 labeled Nginx log records',
-          id: 'akurasi IDS skripsi dari 38.321 record log Nginx berlabel',
+          en: 'labeled Nginx log records evaluated by my thesis IDS',
+          id: 'record log Nginx berlabel yang dievaluasi IDS skripsi saya',
         },
         wide: true,
       },
@@ -173,7 +173,6 @@ export const projects: Project[] = [
       ],
     },
     metrics: [
-      { value: '99.68%', label: { en: 'accuracy', id: 'akurasi' } },
       { value: '38,321', label: { en: 'labeled records', id: 'record berlabel' } },
       { value: '99.29%', label: { en: 'recall', id: 'recall' } },
     ],

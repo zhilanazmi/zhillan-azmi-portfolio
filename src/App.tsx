@@ -554,7 +554,7 @@ export default function App() {
                   <p className="eyebrow">{ui.hero.snapshot[lang]}</p>
                   <div className="grid gap-3 mt-4">
                     {[
-                      ['WebLog-IDS', '99.68% · 38,321 records'],
+                      ['WebLog-IDS', '38,321 labeled records'],
                       ['PT Timah Industri', '5 divisions · 10 modules'],
                       ['PT Alita Praya Mitra', 'WMS 2.0 · delivery orders'],
                       ['FinFlow', '9 pages · PWA · AI assistant'],
@@ -923,8 +923,8 @@ export default function App() {
                 </p>
                 <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
                   {lang === 'en'
-                    ? 'Thesis: intrusion detection from Nginx access logs for XSS and SQL Injection, 99.68% accuracy and 99.29% recall across 38,321 labeled records.'
-                    : 'Skripsi: deteksi intrusi dari log akses Nginx untuk XSS dan SQL Injection, akurasi 99,68% dan recall 99,29% dari 38.321 record berlabel.'}
+                    ? 'Thesis: intrusion detection from Nginx access logs for XSS and SQL Injection, 99.29% recall across 38,321 labeled records.'
+                    : 'Skripsi: deteksi intrusi dari log akses Nginx untuk XSS dan SQL Injection, recall 99,29% dari 38.321 record berlabel.'}
                 </p>
               </motion.article>
 
