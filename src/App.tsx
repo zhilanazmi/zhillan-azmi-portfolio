@@ -1,5 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
 import {
   ArrowDown,
   ArrowUpRight,
@@ -59,6 +67,125 @@ function useLocalState<T extends string>(key: string, initial: T) {
   return [value, setValue] as const
 }
 
+
+/* Cream kitten mascot peeking over the portrait card. Its head leans
+   and its pupils follow the visitor's cursor on desktop and their
+   touch point on mobile; tapping it earns a small meow. */
+function CatPeek() {
+  const ref = useRef<HTMLButtonElement>(null)
+  const reduceMotion = useReducedMotion()
+  const lookX = useMotionValue(0)
+  const lookY = useMotionValue(0)
+  const springX = useSpring(lookX, { stiffness: 180, damping: 18, mass: 0.4 })
+  const springY = useSpring(lookY, { stiffness: 180, damping: 18, mass: 0.4 })
+  const headX = useTransform(springX, (value) => value * 7)
+  const headY = useTransform(springY, (value) => value * 4)
+  const headRotate = useTransform(springX, (value) => value * 4)
+  const pupilX = useTransform(springX, (value) => value * 5)
+  const pupilY = useTransform(springY, (value) => value * 4)
+  const [blinking, setBlinking] = useState(false)
+  const [meowing, setMeowing] = useState(false)
+
+  useEffect(() => {
+    if (reduceMotion) return
+    const onPointerMove = (event: PointerEvent) => {
+      const rect = ref.current?.getBoundingClientRect()
+      if (!rect) return
+      const dx = event.clientX - (rect.left + rect.width / 2)
+      const dy = event.clientY - (rect.top + rect.height / 2)
+      const distance = Math.max(Math.hypot(dx, dy), 1)
+      const strength = Math.min(distance / 420, 1)
+      lookX.set((dx / distance) * strength)
+      lookY.set((dy / distance) * strength)
+    }
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerdown', onPointerMove, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerdown', onPointerMove)
+    }
+  }, [lookX, lookY, reduceMotion])
+
+  useEffect(() => {
+    if (reduceMotion) return
+    let blinkTimer: number
+    let openTimer: number
+    const schedule = () => {
+      blinkTimer = window.setTimeout(() => {
+        setBlinking(true)
+        openTimer = window.setTimeout(() => {
+          setBlinking(false)
+          schedule()
+        }, 150)
+      }, 2400 + Math.random() * 2400)
+    }
+    schedule()
+    return () => {
+      window.clearTimeout(blinkTimer)
+      window.clearTimeout(openTimer)
+    }
+  }, [reduceMotion])
+
+  useEffect(() => {
+    if (!meowing) return
+    const timer = window.setTimeout(() => setMeowing(false), 1400)
+    return () => window.clearTimeout(timer)
+  }, [meowing])
+
+  return (
+    <motion.button
+      ref={ref}
+      type="button"
+      aria-label="Say hello to the kitten"
+      onClick={() => setMeowing(true)}
+      whileTap={reduceMotion ? undefined : { scale: 0.94, rotate: -2 }}
+      className="absolute -top-[68px] right-0 z-20 w-[154px] cursor-pointer border-0 bg-transparent p-0 sm:-top-[86px] sm:-right-3 sm:w-[198px] lg:-top-[94px] lg:w-[218px]"
+      style={{ filter: 'drop-shadow(0 14px 16px rgba(74, 48, 28, 0.24))' }}
+    >
+      <AnimatePresence>
+        {meowing && (
+          <motion.span
+            initial={{ opacity: 0, y: 6, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.9 }}
+            className="mono absolute -left-3 top-5 z-10 rounded-full px-3 py-1 text-xs font-bold shadow-lg"
+            style={{ background: 'var(--surface)', color: 'var(--ink)' }}
+          >
+            meow
+          </motion.span>
+        )}
+      </AnimatePresence>
+      <motion.span
+        className="relative block"
+        style={{ x: headX, y: headY, rotate: headRotate }}
+        animate={reduceMotion ? undefined : { y: [0, -3, 0] }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <img
+          src="/cat-peek.webp"
+          alt=""
+          width={560}
+          height={492}
+          draggable={false}
+          className="block h-auto w-full select-none"
+        />
+        {[
+          'left-[20.5%] top-[48.6%]',
+          'left-[48.5%] top-[47.8%]',
+        ].map((position) => (
+          <motion.span
+            key={position}
+            aria-hidden
+            className={`absolute ${position} block h-[10%] w-[9%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2b1608]`}
+            style={{ x: pupilX, y: pupilY, scaleY: blinking ? 0.08 : 1 }}
+          >
+            <span className="absolute left-[18%] top-[12%] block h-[28%] w-[28%] rounded-full bg-white/95" />
+          </motion.span>
+        ))}
+      </motion.span>
+    </motion.button>
+  )
+}
 
 function ScreenshotLightbox({
   project,
@@ -579,8 +706,10 @@ export default function App() {
                 transition={{ duration: 0.55, delay: 0.15, ease: EASE }}
                 className="grid gap-4"
               >
+                <div className="hero-float-b relative">
+                <CatPeek />
                 <figure
-                  className="hero-float-b relative overflow-hidden rounded-[28px]"
+                  className="relative overflow-hidden rounded-[28px]"
                   style={{ border: '1px solid var(--glass-border)', boxShadow: 'var(--glass-shadow)' }}
                 >
                   <img
@@ -600,6 +729,7 @@ export default function App() {
                     </span>
                   </figcaption>
                 </figure>
+                </div>
                 <div className="flex flex-wrap justify-center md:justify-start gap-3">
                   <a href={profile.github} target="_blank" rel="noreferrer" className="glass rounded-full px-5 min-h-[48px] inline-flex items-center gap-2 font-bold text-sm">
                     <GitBranch size={17} aria-hidden /> GitHub
