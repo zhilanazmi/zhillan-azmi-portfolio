@@ -40,3 +40,28 @@ npm run preview
 
 Deploy the `dist` output to any static host, for example Vercel, Netlify,
 or GitHub Pages.
+
+## Analytics
+
+Visitor statistics use self-hosted [Umami](https://umami.is) at
+`https://analytics.zhillanazmi.id` (cookieless, aggregate only, mainly to see
+where visitors come from: referrer and UTM source). The tracker in
+`src/lib/umami.ts` loads only when `VITE_UMAMI_WEBSITE_ID` is set at build
+time; without it nothing is loaded, so local dev is unaffected. The optional
+`VITE_UMAMI_HOST` overrides the Umami host.
+
+Setup:
+
+1. In the Umami dashboard, **Settings > Websites > Add website** with domain
+   `zhillanazmi.id`, then copy the **Website ID** (public, not a secret).
+2. Netlify: set `VITE_UMAMI_WEBSITE_ID` in the site's environment variables,
+   then redeploy.
+3. VPS: put `VITE_UMAMI_WEBSITE_ID=<website-id>` in `.env.production.local`
+   in the repo root (gitignored via `*.local`), then `npm run build`.
+
+Share the site with UTM tags so the source is recorded precisely, even when
+the referrer is stripped (for example from the Instagram app):
+
+- LinkedIn: `https://zhillanazmi.id/?utm_source=linkedin&utm_medium=social&utm_campaign=portfolio`
+- Instagram bio: `https://zhillanazmi.id/?utm_source=instagram&utm_medium=social&utm_campaign=portfolio`
+- GitHub: `https://zhillanazmi.id/?utm_source=github&utm_medium=referral&utm_campaign=portfolio`
